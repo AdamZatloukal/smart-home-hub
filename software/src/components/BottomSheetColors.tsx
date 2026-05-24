@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import ColorPicker, { ColorFormatsObject, HueSlider, Panel1, Preview } from "reanimated-color-picker";
 import { colorDataType } from "../data/colorData";
 import { styles } from "../styles/BottomSheetColors";
@@ -19,10 +19,12 @@ type BottomSheetColorsProps = {
 function BottomSheetColors({selectedId, setSelectedId, data, setData}: BottomSheetColorsProps) {
     const [selectedColor, setSelectedColor] = useState<string>()
 
+    // IF selected color is already in the array dont add it again
     const onSelectColor = ({ hex }: ColorFormatsObject) => {
-    console.log(hex);
-    setSelectedColor(hex)
+        setSelectedColor(hex)
     }
+
+    const canAddColor = Boolean(selectedColor);
 
     return (
         <View>
@@ -33,21 +35,51 @@ function BottomSheetColors({selectedId, setSelectedId, data, setData}: BottomShe
                         <HueSlider style={styles.hueSlider} vertical={true} />
                         <Panel1 style={styles.panel} />
                     </View>
-                    <Button title="Přidat" onPress={
-                        async () => {
-                            const newData = [
-                                ...data,
-                                {
-                                    color: selectedColor,
-                                    isFavourite: false
-                                }
-                            ]
+                    <View style={styles.actionRow}>
+                        <Pressable
+                            style={({ pressed }) => [
+                                styles.actionButton,
+                                styles.addButton,
+                                (!canAddColor || pressed) && styles.actionButtonPressed,
+                            ]}
+                            disabled={!canAddColor}
+                            onPress={async () => {
+                                if (data.find((value) => value.color === selectedColor) === undefined) {
+                                    if (!selectedColor) {
+                                    return;
+                                    }
 
-                            setData(newData);
-                            await saveToStorage(newData, "colors");
-                        }
-                    }>
-                    </Button>
+                                    const newData = [
+                                        ...data,
+                                        {
+                                            color: selectedColor,
+                                            isFavourite: false
+                                        }
+                                    ]
+
+                                    setData(newData);
+                                    await saveToStorage(newData, "colors");
+                                }
+                            }}
+                        >
+                            <Text style={styles.addButtonText}>Přidat barvu</Text>
+                        </Pressable>
+
+                        <Pressable
+                            style={({ pressed }) => [
+                                styles.actionButton,
+                                styles.removeButton,
+                                pressed && styles.actionButtonPressed,
+                            ]}
+                            onPress={async () => {
+                                const newData = data.filter((item) => item.color !== selectedId);
+                                setData(newData);
+                                await saveToStorage(newData, "colors");
+                            }}
+                        >
+                            <Text style={styles.removeButtonText}>Smazat  barvu</Text>
+                        </Pressable>
+                    </View>
                 </ColorPicker>
             </View>
             <Separator />
