@@ -46,7 +46,7 @@ function BottomSheetColors({selectedId, setSelectedId, data, setData}: BottomShe
                             onPress={async () => {
                                 if (data.find((value) => value.color === selectedColor) === undefined) {
                                     if (!selectedColor) {
-                                    return;
+                                        return;
                                     }
 
                                     const newData = [

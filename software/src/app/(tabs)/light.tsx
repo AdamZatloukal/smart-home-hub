@@ -43,10 +43,12 @@ function Light() {
     const [widget, setWidget] = useState<string>()
     const [selectedColorId, setSelectedColorId] = useState<string>(defaultData[0].color);
 
+    /*
     const handleSheetChanges = useCallback((index: number) => {
         console.log("handleSheetChanges", index)
     }, []);
-
+    */
+   
     return (
         <GestureHandlerRootView>
             <View style={styles.screen}>
@@ -78,7 +80,6 @@ function Light() {
                 </ScrollView>
                 <BottomSheet
                     ref={bottomSheetRef}
-                    onChange={handleSheetChanges}
                     snapPoints={["25%", "60%", "80%"]}
                     enablePanDownToClose={true}
                     backgroundStyle={styles.backgroundStyles}
