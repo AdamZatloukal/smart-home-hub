@@ -5,6 +5,8 @@ import { colorDataType, colorDataTypeSingle } from '../data/colorData';
 import { styles } from "../styles/ColorListPartial";
 import { hexToRGB } from '../utils/hexrgb';
 import ColorItem from "./ColorItem";
+import { useEffect } from 'react';
+import { saveToStorage } from '../utils/storage';
 
 type ColorListProps = {
     enableScroll: boolean
@@ -12,7 +14,7 @@ type ColorListProps = {
     width?: number
     marginBottom?: number
     setSelectedId: Function
-    selectedId: string,
+    selectedId: string | undefined,
     onlyRenderFavourite: boolean
 }
 
@@ -31,6 +33,11 @@ async function postDataColor(hex: string) {
 }
 
 function ColorList({ enableScroll, data, width, marginBottom, setSelectedId, selectedId, onlyRenderFavourite }: ColorListProps) {
+    useEffect(() => {
+        saveToStorage({selectedId}, "selectedColor");
+        console.log(selectedId)
+    },[selectedId])
+
     return (
         <View
             style={[styles.container, { width: width, marginBottom: marginBottom ?? 50 }]}

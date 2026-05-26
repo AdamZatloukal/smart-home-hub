@@ -10,7 +10,7 @@ import Separator from "./Separator";
 
 
 type BottomSheetColorsProps = {
-    selectedId: string
+    selectedId: string | undefined
     setSelectedId: Function
     data: colorDataType
     setData: Function

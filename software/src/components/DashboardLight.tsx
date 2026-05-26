@@ -6,12 +6,12 @@ import { saveToStorage } from "../utils/storage";
 
 type DashboardProps = {
     catchphrase: string
-    colorHex: string,
+    colorHex: string | undefined,
     data: colorDataType
     setData: Function
 }
 
-function getColor(colorHex: string, data: colorDataType) {
+function getColor(colorHex: string | undefined, data: colorDataType) {
     return data.find((item) => item.color === colorHex)
 }
 
@@ -35,7 +35,7 @@ function DashboardLight({ catchphrase, colorHex, data, setData }: DashboardProps
                 <View style={styles.dashboardContainer}>
                     <View style={styles.dashboardMain}>
                         <Text style={styles.colorTitleText}>Aktuální barva</Text>
-                        <Text style={styles.colorText}>{colorHex.toUpperCase() ?? "Nelze načíst"}</Text>
+                        <Text style={styles.colorText}>{colorHex?.toUpperCase() ?? "Nelze načíst"}</Text>
                     </View>
                     <View style={[styles.dashboardColor, { backgroundColor: colorHex }]}>
                         <View style={styles.heartContainer}>

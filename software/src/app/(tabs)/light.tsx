@@ -6,22 +6,34 @@ import LightSetting from "@/src/components/LightSetting";
 import { styles } from "@/src/styles/light";
 import { loadFromStorage } from "@/src/utils/storage";
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { colorDataType, defaultData } from "../../data/colorData";
+import BottomSheetMode from "@/src/components/BottomSheetMode";
+import { modeData } from "@/src/data/modeData";
 
 
 // add removing colors from color list and setting color straight from color picker
-// add fetch for current color at startup (stored in esp - its better when we fetch if from the esp to keep it synced)
+// add fetch for current color at startup (stored in esp - its better when we fetch it from the esp to keep it synced)
 
 
-function renderWidget(widget: string | undefined, selectedId: string, setSelectedId: Function, data: colorDataType, setData: Function) {
+function renderWidget(
+    widget: string | undefined,
+    selectedId: string |undefined,
+    setSelectedId: Function,
+    data: colorDataType,
+    setData: Function,
+    mode: number | undefined,
+    setMode: Function    
+) {
     switch (widget) {
         case "Oblíbené":
             return <BottomSheetColors selectedId={selectedId} setSelectedId={setSelectedId} data={data} setData={setData} />
         case "Jas a rychlost":
             return <BottomSheetBrightness />
+        case "Přizpůsobit":
+            return <BottomSheetMode mode={mode} setMode={setMode} />
         default:
             return null
     }
@@ -38,10 +50,27 @@ function Light() {
         fetchData()
     }, [])
 
-    const bottomSheetRef = useRef<BottomSheet>(null);
+    const bottomSheetRef = useRef<any>(null);
 
     const [widget, setWidget] = useState<string>()
-    const [selectedColorId, setSelectedColorId] = useState<string>(defaultData[0].color);
+    const [selectedColorId, setSelectedColorId] = useState<string>();
+    const [mode, setMode] = useState<number>();
+
+    
+    useEffect(() => {
+        async function loadSelectedId() {            
+            
+            const stored = await loadFromStorage("selectedColor") 
+            if (typeof stored === "object" && "selectedId" in stored) {
+                setSelectedColorId(stored.selectedId);
+                console.log(stored.selectedId)
+            }
+            else {
+                setSelectedColorId(defaultData[0].color);
+            }
+        }
+        loadSelectedId()
+    }, [])
 
     /*
     const handleSheetChanges = useCallback((index: number) => {
@@ -50,8 +79,8 @@ function Light() {
     */
    
     return (
-        <GestureHandlerRootView>
-            <View style={styles.screen}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <View style={[styles.screen, { position: "relative" }]}>
                 <DashboardLight catchphrase="Řídící panel" colorHex={selectedColorId} data={data} setData={setData} />
                 <ScrollView
                     contentContainerStyle={styles.container}
@@ -75,21 +104,27 @@ function Light() {
                             </Text>
                         </View>
                     </LightSetting>
-                    <LightSetting name="Přizpůsobit" bottomSheetRef={bottomSheetRef} setWidget={setWidget} />
+                    <LightSetting name="Přizpůsobit" bottomSheetRef={bottomSheetRef} setWidget={setWidget} >
+                        <View style={styles.brightnessContainer}>
+                            <Text style={styles.brightnessText}>Režim: {(modeData.find((item) => item.code === mode))?.name ?? "-"}</Text>
+                        </View>
+                    </LightSetting>
                     <LightSetting name="Přizpůsobit" bottomSheetRef={bottomSheetRef} setWidget={setWidget} />
                 </ScrollView>
                 <BottomSheet
                     ref={bottomSheetRef}
                     snapPoints={["25%", "60%", "80%"]}
+                    enableDynamicSizing={false}
                     enablePanDownToClose={true}
                     backgroundStyle={styles.backgroundStyles}
                     handleIndicatorStyle={styles.handleStyle}
                     index={-1}
+                    animateOnMount={true}
                     enableContentPanningGesture={false}
                 >
                     <BottomSheetView style={styles.contentContainer}>
                         {
-                            renderWidget(widget, selectedColorId, setSelectedColorId, data, setData)
+                            renderWidget(widget, selectedColorId, setSelectedColorId, data, setData, mode, setMode)
                         }
                     </BottomSheetView>
                 </BottomSheet>

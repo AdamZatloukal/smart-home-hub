@@ -1,5 +1,4 @@
 import Feather from '@expo/vector-icons/Feather';
-import BottomSheet from "@gorhom/bottom-sheet";
 import { ReactNode, RefObject } from "react";
 import { Pressable, Text, View } from "react-native";
 import { styles } from "../styles/LightSetting";
@@ -8,7 +7,7 @@ import { styles } from "../styles/LightSetting";
 
 type LightSettingProps = {
     name: string
-    bottomSheetRef?: RefObject<BottomSheet | null>
+    bottomSheetRef?: RefObject<any>
     children?: ReactNode,
     setWidget: Function
 }
@@ -23,7 +22,7 @@ function LightSetting({ name, bottomSheetRef, children, setWidget }: LightSettin
                 <Pressable
                     onPress={() => {
                         setWidget(name)
-                        bottomSheetRef?.current?.snapToIndex(3)
+                        bottomSheetRef?.current?.snapToIndex(1)
                     }}
                     style={styles.expandIcon}
                 >

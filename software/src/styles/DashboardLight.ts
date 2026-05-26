@@ -20,7 +20,9 @@ export const styles = StyleSheet.create({
     dashboardContainer: {
         width: 350,
         height: 120,
-        flexDirection: "row"
+        flexDirection: "row",
+        borderRadius: 25,
+        overflow: "hidden"
     },
     dashboardMain: {
         height:120,
@@ -38,10 +40,6 @@ export const styles = StyleSheet.create({
         height:120,
         width:110,
         backgroundColor: "yellow",
-        borderTopLeftRadius: 0,
-        borderTopRightRadius: 25,
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 25,
         padding: 2,
         alignItems:"flex-end",
         justifyContent:"flex-end"

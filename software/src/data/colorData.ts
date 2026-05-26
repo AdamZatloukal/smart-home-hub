@@ -10,7 +10,7 @@ export type colorDataTypeSingle = {
 
 export const defaultData: colorDataType = [
     {
-        color: "#000000",
+        color: "#FFFFFF",
         isFavourite: true
     }
 ]
