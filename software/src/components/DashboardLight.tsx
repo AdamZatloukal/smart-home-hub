@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useContext, useEffect } from "react";
 import { Image, Pressable, Switch, Text, View } from "react-native";
 import { colorDataType } from "../data/colorData";
 import { styles } from "../styles/DashboardLight";
-import { saveToStorage } from "../utils/storage";
+import { loadFromStorage, saveToStorage } from "../utils/storage";
+import { backend } from "../constants/BackendInfo";
+import { LightStateContext } from "./LightStateProvider";
 
 type DashboardProps = {
     catchphrase: string
@@ -15,8 +17,48 @@ function getColor(colorHex: string | undefined, data: colorDataType) {
     return data.find((item) => item.color === colorHex)
 }
 
+async function postDataBool(val: boolean) {
+
+    const res = await fetch(backend.postUrlOnOff, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(val)
+    })
+    const result = await res.text()
+    console.log(result) // debug
+}
+
 function DashboardLight({ catchphrase, colorHex, data, setData }: DashboardProps) {
-    const [isEnabled, setIsEnabled] = useState(false);
+    const lightState = useContext(LightStateContext)
+
+    if (!lightState) {
+        throw new Error("LightStateContext must be used inside LightStateProvider");
+    }
+
+    const { isEnabled, setIsEnabled } = lightState
+
+    useEffect(() => {
+        async function loadBool() {
+            const res = await loadFromStorage("isEnabled")
+            if (typeof res === "object" && "isEnabled" in res) {
+                console.log(res.isEnabled)
+                return res.isEnabled;
+            }
+            else {
+                return false
+            }
+        }
+
+        async function init() {
+            const res = await loadBool()
+            setIsEnabled(res)
+            postDataBool(res)    
+        }
+
+        init()
+    },[])
 
     const heartImages = {
         empty: require("../assets/images/heart-empty.png"),
@@ -25,7 +67,10 @@ function DashboardLight({ catchphrase, colorHex, data, setData }: DashboardProps
 
     function toggleSwitch() {
         // add fetch
-        setIsEnabled(!isEnabled)
+        const nextValue = !isEnabled
+        setIsEnabled(nextValue)
+        postDataBool(nextValue)
+        saveToStorage({isEnabled: nextValue}, "isEnabled")
     }
 
     return (

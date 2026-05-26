@@ -6,6 +6,7 @@ import { styles } from "../styles/BottomSheetMode"
 import { useEffect } from "react"
 import { fetch } from "expo/fetch"
 import { backend } from "../constants/BackendInfo"
+import { saveToStorage } from "../utils/storage"
 
 type BottomSheetModeProps = {
     mode: number | undefined,
@@ -28,8 +29,16 @@ function BottomSheetMode({mode, setMode}: BottomSheetModeProps) {
     const bottomSheetFlatListScrollable = useBottomSheetScrollableCreator();
 
     useEffect(() => {
-        postModeData(mode);
+        if (typeof mode === "number") {
+            postModeData(mode);
+            saveToStorage({mode}, "mode");
+        }
     }, [mode])
+
+    useEffect(() => {
+       if (mode)
+            postModeData(mode); 
+    },[])
 
    return(
         <FlashList style={styles.modeList}
@@ -37,7 +46,7 @@ function BottomSheetMode({mode, setMode}: BottomSheetModeProps) {
             renderScrollComponent={bottomSheetFlatListScrollable}
             renderItem={({ item }) => <ModeItem name={item.name} onPress={() => {
                 setMode(item.code)
-                
+                console.log(item.name)
             }} 
             />}
         />

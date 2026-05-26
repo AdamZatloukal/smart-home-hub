@@ -1,9 +1,10 @@
 import Slider from '@react-native-community/slider';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from "react-native";
 import { Fonts } from '../constants/Fonts';
 import { backend } from '../constants/BackendInfo';
 import Separator from './Separator';
+import { loadFromStorage, saveToStorage } from '../utils/storage';
 
 async function postDataBrightness(brightness: number) {
 
@@ -32,8 +33,29 @@ async function postDataSpeed(speed: number) {
 }
 
 function BottomSheetBrightness() {
-    const [brightness, setBrightness] = useState<number>()
-    const [speed, setSpeed] = useState<number>()
+    const [brightness, setBrightness] = useState<number>(255)
+    const [speed, setSpeed] = useState<number>(0)
+
+
+    useEffect(() => {
+        async function loadNumber(key: string) {
+            const stored = await loadFromStorage(key);
+            if (typeof stored === "object" && key in stored) {
+                const value: number = stored[key]
+                if (key === "speed")
+                    setSpeed(value)
+                else if (key === "brightness")
+                    setBrightness(value);
+                console.log(value)
+            }
+        }
+        loadNumber("speed")
+        loadNumber("brightness")
+
+
+        postDataSpeed(speed);
+        postDataBrightness(brightness);
+    },[])
 
     return (
         <View style={{flex:1, alignItems:"flex-start", justifyContent:"center"}}>
@@ -46,8 +68,10 @@ function BottomSheetBrightness() {
                 onValueChange={(brightness) => {
                         setBrightness(brightness)
                         postDataBrightness(brightness)
-                    }
-                }
+                        saveToStorage({brightness}, "brightness")
+                    }}
+                    value={brightness}
+                    step={1}
             />
             <Separator />
             <Text style={{fontFamily: Fonts.mediumText, fontSize: 20}}>Rychlost</Text>
@@ -59,8 +83,10 @@ function BottomSheetBrightness() {
                 onValueChange={(speed) => {
                     setSpeed(Math.floor(speed))
                     postDataSpeed(speed);
-                }
-            }
+                    saveToStorage({speed}, "speed")
+                }}
+                value={speed}
+                step={1}
             />
         </View>
     )

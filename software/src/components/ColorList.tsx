@@ -34,9 +34,15 @@ async function postDataColor(hex: string) {
 
 function ColorList({ enableScroll, data, width, marginBottom, setSelectedId, selectedId, onlyRenderFavourite }: ColorListProps) {
     useEffect(() => {
-        saveToStorage({selectedId}, "selectedColor");
-        console.log(selectedId)
+        if (selectedId) {
+            saveToStorage({selectedId}, "selectedColor");
+        }
     },[selectedId])
+
+    useEffect(() => {
+        if (selectedId)
+            postDataColor(selectedId)
+    }, [])
 
     return (
         <View

@@ -4,8 +4,10 @@ import RoomButton from "@/src/components/RoomButton";
 import { View } from "react-native";
 import ApplianceCard from "../../components/ApplicanceCard";
 import { styles } from "../../styles/home";
+import { useState } from "react";
 
 function Home() {
+    const [isEnabled, setIsEnabled] = useState(false);
 
     return (
         <View style={styles.screen}>

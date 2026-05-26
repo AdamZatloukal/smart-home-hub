@@ -69,7 +69,18 @@ function Light() {
                 setSelectedColorId(defaultData[0].color);
             }
         }
+        async function loadMode() {
+            const stored = await loadFromStorage("mode") 
+            if (typeof stored === "object" && "mode" in stored) {
+                setMode(stored.mode);
+                console.log(stored.mode)
+            }
+            else {
+                setMode(0);
+            }
+        }
         loadSelectedId()
+        loadMode()
     }, [])
 
     /*
