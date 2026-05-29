@@ -12,6 +12,7 @@
 #include "WS2812FX.h"
 #include "save_config.h"
 #include "i2s_mic.h"
+#include "http_handlers.h"
 
 #include "driver/i2s_std.h"
 #include "esp_http_client.h"
@@ -102,7 +103,8 @@ extern "C" void app_main(void)
     rgb_color_t off = {
         .red = 0,
         .green = 0,
-        .blue = 0};
+        .blue = 0
+    };
 
     /* INIT LED STRIP */
     led_strip = configure_strip(num_leds);
@@ -115,6 +117,9 @@ extern "C" void app_main(void)
         nvs_flash_erase();
         nvs_flash_init();
     }
+
+    /* to make sure enabled is set at startup before any post requests are made */
+    
 
     /*
     i2s_init();

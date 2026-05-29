@@ -1,4 +1,4 @@
-const IP = "10.0.0.6";
+const IP = "10.0.0.5";
 
 export const backend = {
     backEndIP: IP,
@@ -6,5 +6,7 @@ export const backend = {
     postUrlBrightness: `http://${IP}/set/brightness`,
     postUrlSpeed: `http://${IP}/set/speed`,
     postUrlMode: `http://${IP}/set/mode`,
-    postUrlOnOff:   `http://${IP}/turnonoff`
+    postUrlOnOff:   `http://${IP}/turnonoff`,
+    getUrlHealth: `http://${IP}/get?health`,
+    getUrlConfig: `http://${IP}/get?config`
 } 

@@ -2,12 +2,10 @@ import Dashboard from "@/src/components/Dashboard";
 import RoomAddButton from "@/src/components/RoomAddButton";
 import RoomButton from "@/src/components/RoomButton";
 import { View } from "react-native";
-import ApplianceCard from "../../components/ApplicanceCard";
+import ApplianceCard from "../../components/ApplianceCard";
 import { styles } from "../../styles/home";
-import { useState } from "react";
 
 function Home() {
-    const [isEnabled, setIsEnabled] = useState(false);
 
     return (
         <View style={styles.screen}>

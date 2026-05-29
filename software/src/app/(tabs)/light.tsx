@@ -4,14 +4,15 @@ import { default as ColorList } from "@/src/components/ColorList";
 import DashboardLight from "@/src/components/DashboardLight";
 import LightSetting from "@/src/components/LightSetting";
 import { styles } from "@/src/styles/light";
-import { loadFromStorage } from "@/src/utils/storage";
+import { loadColors, loadMode, loadSelectedColor } from "@/src/utils/loadStorage";
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { colorDataType, defaultData } from "../../data/colorData";
+import { colorDataType } from "../../data/colorData";
 import BottomSheetMode from "@/src/components/BottomSheetMode";
 import { modeData } from "@/src/data/modeData";
+import { getConfig } from "@/src/utils/getData";
 
 
 // add removing colors from color list and setting color straight from color picker
@@ -44,7 +45,7 @@ function Light() {
 
     useEffect(() => {
         async function fetchData() {
-            const colorData: colorDataType = await loadFromStorage("colors") || defaultData
+            const colorData: colorDataType = await loadColors()
             setData(colorData)
         }
         fetchData()
@@ -59,28 +60,15 @@ function Light() {
     
     useEffect(() => {
         async function loadSelectedId() {            
-            
-            const stored = await loadFromStorage("selectedColor") 
-            if (typeof stored === "object" && "selectedId" in stored) {
-                setSelectedColorId(stored.selectedId);
-                console.log(stored.selectedId)
-            }
-            else {
-                setSelectedColorId(defaultData[0].color);
-            }
+            const selectedId = await loadSelectedColor()
+            setSelectedColorId(selectedId);
         }
-        async function loadMode() {
-            const stored = await loadFromStorage("mode") 
-            if (typeof stored === "object" && "mode" in stored) {
-                setMode(stored.mode);
-                console.log(stored.mode)
-            }
-            else {
-                setMode(0);
-            }
+        async function loadModeValue() {
+            const loadedMode = await loadMode()
+            setMode(loadedMode);
         }
         loadSelectedId()
-        loadMode()
+        loadModeValue()
     }, [])
 
     /*

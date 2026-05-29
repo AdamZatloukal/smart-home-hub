@@ -8,8 +8,3 @@ export async function saveToStorage(data: object, key: string) {
         console.log(error)
     }
 }
-
-export async function loadFromStorage(key: string) {
-    const jsonData = await AsyncStorage.getItem(key);
-    return jsonData ? JSON.parse(jsonData) : null;
-}

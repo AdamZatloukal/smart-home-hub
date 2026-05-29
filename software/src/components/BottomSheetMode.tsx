@@ -4,25 +4,12 @@ import { FlashList } from "@shopify/flash-list"
 import { useBottomSheetScrollableCreator } from "@gorhom/bottom-sheet"
 import { styles } from "../styles/BottomSheetMode"
 import { useEffect } from "react"
-import { fetch } from "expo/fetch"
-import { backend } from "../constants/BackendInfo"
+import { postModeData } from "../utils/postData"
 import { saveToStorage } from "../utils/storage"
 
 type BottomSheetModeProps = {
     mode: number | undefined,
     setMode: Function
-}
-
-async function postModeData(mode: number | undefined) {
-    const res = await fetch(backend.postUrlMode, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(mode)
-    })
-    const result = await res.text();
-    console.log(result)
 }
 
 function BottomSheetMode({mode, setMode}: BottomSheetModeProps) {

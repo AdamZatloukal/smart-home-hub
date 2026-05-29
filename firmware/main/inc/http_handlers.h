@@ -26,9 +26,11 @@ esp_err_t set_color_handler(httpd_req_t *req);
 esp_err_t set_brightness_handler(httpd_req_t *req);
 esp_err_t set_speed_handler(httpd_req_t *req);
 esp_err_t set_mode_handler(httpd_req_t *req);
+esp_err_t set_onoff_handler(httpd_req_t *req);
+
+esp_err_t get_handler(httpd_req_t *req);
 
 esp_err_t handle_post_request(httpd_req_t *req, char *content, int content_size);
-
 
 #ifdef __cplusplus
 }

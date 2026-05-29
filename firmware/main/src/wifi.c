@@ -170,12 +170,25 @@ httpd_handle_t start_webserver()
         .method = HTTP_POST,
         .handler = set_mode_handler};
 
+    httpd_uri_t set_onoff = {
+        .uri = "/turnonoff",
+        .method = HTTP_POST,
+        .handler = set_onoff_handler};
+
+    httpd_uri_t get = {
+        .uri = "/get",
+        .method = HTTP_GET,
+        .handler = get_handler
+    };
+
     if (httpd_start(&server_handle, &config) == ESP_OK)
     {
         ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &set_color));
         ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &set_brightness));
         ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &set_speed));
         ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &set_mode));
+        ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &set_onoff));
+        ESP_ERROR_CHECK(httpd_register_uri_handler(server_handle, &get));
     };
 
     return server_handle;

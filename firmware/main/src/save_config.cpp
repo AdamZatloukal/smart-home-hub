@@ -3,7 +3,9 @@
 #include "save_config.h"
 #include "main.h"
 #include "esp_log.h"
+#include "http_handlers.h"
 
+bool enabled = true;
 
 // TEMPORARY CHOSE DIFFERENT DEFAULT COLOR!!!!!!!!!!!!!
 rgb_color_t default_color {
@@ -41,13 +43,19 @@ void save_config(config_t config_type)
         ESP_ERROR_CHECK(nvs_set_u8(nvs_handle_config, "mode", fx->getMode()));
         break;
 
+    case onoff_config:
+        ESP_ERROR_CHECK(nvs_set_u8(nvs_handle_config, "onoff", (uint8_t)enabled));
+        break;
+
+
     default:
         break;
     }
     ESP_ERROR_CHECK(nvs_commit(nvs_handle_config));    // save the changes
+    nvs_close(nvs_handle_config);
 }
 
-void load_config(void) {
+sconfig_t load_config(void) {
     /* create nvs handle and open nvs */
     nvs_handle_t nvs_handle_config = NULL;
     ESP_ERROR_CHECK(nvs_open("storage", NVS_READWRITE, &nvs_handle_config));
@@ -89,4 +97,37 @@ void load_config(void) {
         fx->setMode(FX_MODE_STATIC);
     else 
         fx->setMode(mode_value);
+
+    ESP_LOGI("CONFIG",
+             "Loaded config:\n \t\t\tcolor=(%u,%u,%u)\n \t\t\tbrightness=%u\n \t\t\tspeed=%u \n \t\t\tmode=%u",
+             rgb_color.red,
+             rgb_color.green,
+             rgb_color.blue,
+             (unsigned int)fx->getBrightness(),
+             (unsigned int)fx->getSpeed(),
+             (unsigned int)fx->getMode());
+
+    nvs_close(nvs_handle_config);
+
+    sconfig_t ret = {
+        .color = rgb_color,
+        .brightness = brightness_value,
+        .speed = speed_value,
+    };
+    return ret;
+}
+
+/* DEPRACATED - not used anywhere */
+void load_enabled() {
+    nvs_handle_t nvs_handle_config = NULL;
+    ESP_ERROR_CHECK(nvs_open("storage", NVS_READWRITE, &nvs_handle_config));
+
+    uint8_t onoff_value;
+    esp_err_t err = nvs_get_u8(nvs_handle_config, "onoff", &onoff_value);
+    if (err != ESP_OK) 
+        enabled = true;
+    else 
+        enabled = (bool)onoff_value;
+
+    nvs_close(nvs_handle_config);
 }
