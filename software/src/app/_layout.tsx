@@ -4,9 +4,9 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {Root as PopupRootProvider} from '@sekizlipenguen/react-native-popup-confirm-toast';
 import { NavigationBar } from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
 import LightStateProvider from "../components/LightStateProvider";
-import changeNavigationBarColor from "react-native-navigation-bar-color";
-import { NativeModules, Platform, StatusBar } from "react-native";
+import { Platform, StatusBar } from "react-native";
 import { useEffect } from "react";
 
 const APP_BACKGROUND = "#dcdde1";
@@ -20,14 +20,7 @@ export default function RootLayout() {
     }
 
     NavigationBar.setStyle("light");
-
-    if (NativeModules.NavigationBarColor) {
-      try {
-        changeNavigationBarColor(APP_BACKGROUND, true, true);
-      } catch {
-        // Native module is not available in Expo Go or an unbuilt binary.
-      }
-    }
+    void SystemUI.setBackgroundColorAsync(APP_BACKGROUND);
   }, []);
 
   if (!fontsLoaded) return null;

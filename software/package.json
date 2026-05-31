@@ -18,7 +18,7 @@
     "@react-native-community/slider": "5.2.0",
     "@sekizlipenguen/react-native-popup-confirm-toast": "^1.1.1",
     "@shopify/flash-list": "2.0.2",
-    "expo": "~56.0.7",
+    "expo": "~56.0.8",
     "expo-constants": "~56.0.16",
     "expo-font": "~56.0.5",
     "expo-haptics": "~56.0.3",
@@ -36,7 +36,6 @@
     "react-native": "0.85.3",
     "react-native-bootstrap-icons": "^1.5.0",
     "react-native-gesture-handler": "~2.31.1",
-    "react-native-navigation-bar-color": "^2.0.2",
     "react-native-reanimated": "4.3.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "4.25.2",
@@ -50,6 +49,13 @@
     "eslint": "^9.25.0",
     "eslint-config-expo": "~56.0.4",
     "typescript": "~6.0.3"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": ["expo-modules-jsi"]
+      }
+    }
   },
   "private": true
 }
