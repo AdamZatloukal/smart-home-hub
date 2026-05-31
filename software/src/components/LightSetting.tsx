@@ -1,5 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
-import { ReactNode, RefObject } from "react";
+import { ComponentProps, ReactNode, RefObject } from "react";
 import { Pressable, Text, View } from "react-native";
 import { styles } from "../styles/LightSetting";
 
@@ -10,14 +10,18 @@ type LightSettingProps = {
     bottomSheetRef?: RefObject<any>
     children?: ReactNode,
     setWidget: Function
+    iconName: ComponentProps<typeof Feather>["name"]
 }
 
-function LightSetting({ name, bottomSheetRef, children, setWidget }: LightSettingProps) {
+function LightSetting({ name, bottomSheetRef, children, setWidget, iconName }: LightSettingProps) {
 
     return (
         <View style={styles.settingContainer}>
             <View style={styles.settingContainerInner}>
-                <Text style={styles.settingName}>{name}</Text>
+                <View style={styles.titleRow}>
+                    <Feather name={iconName} size={20} color="black" />
+                    <Text style={styles.settingName}>{name}</Text>
+                </View>
                 {children}
                 <Pressable
                     onPress={() => {

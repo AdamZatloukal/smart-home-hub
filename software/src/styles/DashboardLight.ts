@@ -5,7 +5,8 @@ export const styles = StyleSheet.create({
     dashboard: {
         flex: 0.5,
         marginBottom: 180,
-        height: 300
+        height: 300,
+        marginTop: 80
     },
     titleContainer: {
         padding: 10,

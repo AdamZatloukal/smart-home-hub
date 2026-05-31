@@ -5,14 +5,15 @@ import DashboardLight from "@/src/components/DashboardLight";
 import LightSetting from "@/src/components/LightSetting";
 import { styles } from "@/src/styles/light";
 import { loadColors, loadMode, loadSelectedColor } from "@/src/utils/loadStorage";
+import Feather from "@expo/vector-icons/Feather";
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { colorDataType } from "../../data/colorData";
 import BottomSheetMode from "@/src/components/BottomSheetMode";
 import { modeData } from "@/src/data/modeData";
-import { getConfig } from "@/src/utils/getData";
 
 
 // add removing colors from color list and setting color straight from color picker
@@ -41,6 +42,7 @@ function renderWidget(
 }
 
 function Light() {
+    const router = useRouter();
     const [data, setData] = useState<colorDataType>([]);
 
     useEffect(() => {
@@ -80,12 +82,19 @@ function Light() {
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
             <View style={[styles.screen, { position: "relative" }]}>
+                <Pressable
+                    onPress={() => router.replace("/")}
+                    style={styles.backButton}
+                    hitSlop={12}
+                >
+                    <Feather name="arrow-left" size={28} color="#111" />
+                </Pressable>
                 <DashboardLight catchphrase="Řídící panel" colorHex={selectedColorId} data={data} setData={setData} />
                 <ScrollView
                     contentContainerStyle={styles.container}
                     showsVerticalScrollIndicator={false}
                 >
-                    <LightSetting name="Oblíbené" bottomSheetRef={bottomSheetRef} setWidget={setWidget}>
+                    <LightSetting name="Oblíbené" iconName="heart" bottomSheetRef={bottomSheetRef} setWidget={setWidget}>
                         <View style={styles.colorListContainer}>
                             <Text style={styles.favouriteText}>Nastav oblíbené barvy nebo přidej novou barvu</Text>
                             <ColorList enableScroll={true}
@@ -95,7 +104,7 @@ function Light() {
                                 data={data} />
                         </View>
                     </LightSetting>
-                    <LightSetting name="Jas a rychlost" bottomSheetRef={bottomSheetRef} setWidget={setWidget}>
+                    <LightSetting name="Jas a rychlost" iconName="sliders" bottomSheetRef={bottomSheetRef} setWidget={setWidget}>
                         <View style={styles.brightnessContainer}>
                             <Text style={styles.brightnessText}>
                                 Jas nelze nastavit při některých režimech
@@ -103,21 +112,21 @@ function Light() {
                             </Text>
                         </View>
                     </LightSetting>
-                    <LightSetting name="Přizpůsobit" bottomSheetRef={bottomSheetRef} setWidget={setWidget} >
+                    <LightSetting name="Přizpůsobit" iconName="settings" bottomSheetRef={bottomSheetRef} setWidget={setWidget} >
                         <View style={styles.brightnessContainer}>
                             <Text style={styles.brightnessText}>Režim: {(modeData.find((item) => item.code === mode))?.name ?? "-"}</Text>
                         </View>
                     </LightSetting>
-                    <LightSetting name="Přizpůsobit" bottomSheetRef={bottomSheetRef} setWidget={setWidget} />
+                    <LightSetting name="Přizpůsobit" iconName="settings" bottomSheetRef={bottomSheetRef} setWidget={setWidget} />
                 </ScrollView>
                 <BottomSheet
                     ref={bottomSheetRef}
-                    snapPoints={["25%", "60%", "80%"]}
+                    snapPoints={["1%","25%", "60%", "80%", "89%"]}
                     enableDynamicSizing={false}
                     enablePanDownToClose={true}
                     backgroundStyle={styles.backgroundStyles}
                     handleIndicatorStyle={styles.handleStyle}
-                    index={-1}
+                    index={0}
                     animateOnMount={true}
                     enableContentPanningGesture={false}
                 >

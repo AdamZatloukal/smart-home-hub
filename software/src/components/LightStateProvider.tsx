@@ -2,6 +2,9 @@ import { createContext, ReactNode, useEffect, useState } from "react";
 import { getConfig, getHealth } from "../utils/getData";
 import { loadBrightness, loadMode, loadSelectedColor, loadSpeed } from "../utils/loadStorage";
 import { postDataBrightness, postDataColor, postDataSpeed, postModeData } from "../utils/postData";
+import { Popup, Toast } from '@sekizlipenguen/react-native-popup-confirm-toast'
+import Feather from "@expo/vector-icons/Feather";
+
 
 type LightStateContextType = {
   isEnabled: boolean;
@@ -74,35 +77,38 @@ export const LightStateContext = createContext<LightStateContextType | undefined
 function LightStateProvider({ children }: { children: ReactNode }) {
   const [isEnabled, setIsEnabled] = useState(false);
   const [backendOnline, setBackendOnline] = useState(false);
+  const [startupDone, setStartupDone] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     let stableOnline: boolean | undefined;
     let pendingOnline: boolean | undefined;
     let pendingCount = 0;
+    let intervalId: ReturnType<typeof setInterval> | undefined;
 
     async function checkHealth() {
       const online: boolean = await getHealth();
       if (!mounted) {
-        return;
+        return online;
       }
 
       if (stableOnline === undefined) {
         stableOnline = online;
         setBackendOnline(online);
-        return;
+        setStartupDone(true);
+        return online;
       }
 
       if (online === stableOnline) {
         pendingOnline = undefined;
         pendingCount = 0;
-        return;
+        return online;
       }
 
       if (pendingOnline !== online) {
         pendingOnline = online;
         pendingCount = 1;
-        return;
+        return online;
       }
 
       pendingCount += 1;
@@ -112,30 +118,57 @@ function LightStateProvider({ children }: { children: ReactNode }) {
         pendingCount = 0;
         setBackendOnline(online);
       }
+
+      return online;
     }
-    
     const checks = async () => {
-      checkHealth();
       await checkSync();
     }
 
-    const intervalId = setInterval(checkHealth, 2000);
-    checks()
+    intervalId = setInterval(checkHealth, 3000);
+    checks();
 
     return () => {
       mounted = false;
-      clearInterval(intervalId);
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
     };
   }, []);
 
 useEffect(() => {
+  if (!startupDone) {
+    return;
+  }
+
   const check = async () => {
     await checkSync();
   }
 
-  if (backendOnline === true) 
+  if (backendOnline === true) {
     check()
-},[backendOnline])
+    Toast.show({
+      title: "Spojení bylo ustáleno",
+      text: "Připojení ke krabičce bylo úspěšné",
+      backgroundColor: "#19ad0c",
+      timeColor: '#440f5f',
+      timing: 1500,
+      icon: <Feather name="rss" size={25} color="#fff" />,
+      position: "bottom"
+    })
+  }
+
+  if (!backendOnline) {
+    Popup.show({
+      type: "danger",
+      title: "Zařízení je vypnuté",
+      textBody: "Pro nastavení světel je nutné mít zaplou krabičku.",
+      buttonText: "OK",
+      callback: () => Popup.hide()
+    })
+  }
+
+},[backendOnline, startupDone])
 
   return (
     <LightStateContext.Provider value={{ isEnabled, setIsEnabled, backendOnline, setBackendOnline }}>

@@ -21,11 +21,16 @@ export const styles = StyleSheet.create({
     alignItems: "center"
   },
   settingName: {
-    alignSelf:"flex-start",
-    margin: 20,
-    marginTop: 10,
+    marginLeft: 8,
     fontFamily: Fonts.semiboldText,
     fontSize: 20
+  },
+  titleRow: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    margin: 20,
+    marginTop: 10
   },
   expandIcon: {
     alignSelf:"flex-end",

@@ -1,7 +1,7 @@
 import { backend } from "../constants/BackendInfo";
 
 export async function getHealth(): Promise<boolean> {
-    const timeoutMs = 1500;
+    const timeoutMs = 2000;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 

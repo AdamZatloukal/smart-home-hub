@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
         padding: 10,
         marginLeft: 15,
         marginRight: 15,
-        marginTop: 10
+        marginTop: 30
     },
     welcomeTitle: {
         fontFamily: Fonts.normalText,

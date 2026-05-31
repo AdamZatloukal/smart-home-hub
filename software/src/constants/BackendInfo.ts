@@ -1,4 +1,4 @@
-const IP = "10.0.0.5";
+const IP = "unasdoma.local";
 
 export const backend = {
     backEndIP: IP,
